@@ -1,0 +1,46 @@
+# docker-compose.yml file
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16 # Use a recent stable PostgreSQL image
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      TZ: ${TZ}
+    volumes:
+      - ./pg_data:/var/lib/postgresql/data # Persist database data
+    networks:
+      - n8n_network
+
+  n8n:
+    image: n8nio/n8n:latest
+    restart: always
+    ports:
+      - "5678:5678" # Access n8n UI via port 5678
+    environment:
+      DB_TYPE: postgresdb # Tell n8n to use PostgreSQL as the database
+      DB_POSTGRESDB_HOST: postgres # The name of the PostgreSQL service in docker-compose
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: ${POSTGRES_DB}
+      DB_POSTGRESDB_USER: ${POSTGRES_USER}
+      DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      N8N_HOST: ${N8N_HOST}
+      N8N_PORT: ${N8N_PORT}
+      N8N_PROTOCOL: ${N8N_PROTOCOL}
+      WEBHOOK_URL: ${WEBHOOK_URL}
+      TZ: ${TZ}
+      GENERIC_TIMEZONE: ${GENERIC_TIMEZONE}
+    volumes:
+      - ./n8n_data:/home/node/.n8n # Persist n8n workflows and credentials
+    networks:
+      - n8n_network
+    depends_on:
+      - postgres # Ensure postgres starts before n8n
+
+networks:
+  n8n_network:
+    driver: bridge

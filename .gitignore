@@ -1,0 +1,36 @@
+# =====================
+# n8n runtime data
+# =====================
+n8n_data/
+.n8n/
+
+# =====================
+# PostgreSQL data
+# =====================
+pg_data/
+
+# =====================
+# Environment variables
+# =====================
+.env
+.env.*
+!.env.example
+
+# =====================
+# Logs
+# =====================
+*.log
+logs/
+
+# =====================
+# Node / Docker noise
+# =====================
+node_modules/
+docker-data/
+volumes/
+
+# =====================
+# OS files
+# =====================
+.DS_Store
+Thumbs.db
